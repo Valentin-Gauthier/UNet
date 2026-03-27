@@ -1,0 +1,13 @@
+# env
+unet_env/
+
+# fichiers python temporaires
+__pycache__/
+*.pyc
+
+# data
+data/
+
+# models
+*.pth
+checkpoints/
