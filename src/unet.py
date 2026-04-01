@@ -23,6 +23,7 @@ class UNet(nn.Module):
                  stride:int=1,
                  dropout:float=None,
                  batchnorm:bool=False,
+                 sigmoid_at_end:bool=False,
                  use_se:bool=False,
                  use_ag:bool=False,
                  use_aspp:bool=False
@@ -68,7 +69,12 @@ class UNet(nn.Module):
 
 
         # out conv
-        self.outconv = OutConv(in_channels=hidden_channels[-1], out_channels=output_channels)
+        out_layers = []
+        out_layers.append(("OutConv", OutConv(in_channels=hidden_channels[-1], out_channels=output_channels)))
+        if sigmoid_at_end:
+            out_layers.append(("Final Sigmoid", nn.Sigmoid()))
+
+        self.outblock = nn.Sequential(OrderedDict(out_layers))
 
 
     def forward(self, x):
@@ -86,7 +92,7 @@ class UNet(nn.Module):
         # ups blocks
 
         # out conv
-        return self.outconv(x)
+        return self.outblock(x)
             
         
         
