@@ -3,6 +3,8 @@ import torch.nn as nn
 from collections import OrderedDict
 
 from src.components.doubleconv import DoubleConv
+from src.components.downblock import DownBlock
+from src.components.outconv import OutConv
 
 class UNet(nn.Module):
     """
@@ -12,12 +14,14 @@ class UNet(nn.Module):
                  input_channels:int=1,
                  output_channels:int=1,
                  hidden_channels:list[int]=[64, 128, 256, 512, 1024],
-                 kernel_size:int=3, 
+                 kernel_size:int=3,
+                 fn_activation_type:str="ReLU", 
                  padding:int=1,
                  padding_mode:str="zeros",
+                 pooling_mode:str="MaxPool",
                  dilation:int=1,
                  stride:int=1,
-                 dropout:bool=False,
+                 dropout:float=None,
                  batchnorm:bool=False,
                  use_se:bool=False,
                  use_ag:bool=False,
@@ -31,13 +35,61 @@ class UNet(nn.Module):
                              f"Padding must be equal to {kernel_size // 2} for kernel_size of {kernel_size}."
                              f"Padding provided : {padding}")
         
-        self.conv = DoubleConv(input_channels, output_channels, hidden_channels[0], kernel_size, padding, padding_mode, dilation, stride, batchnorm, dropout)
+        # first DoubleConv
+        self.conv = DoubleConv(
+            in_channels=input_channels,
+            out_channels=hidden_channels[0],
+            kernel_size=kernel_size,
+            fn_activation_type=fn_activation_type,
+            padding=padding,
+            padding_mode=padding_mode,
+            dilation=dilation,
+            stride=stride,
+            batchnorm=batchnorm,
+            dropout=dropout
+        )
+
+        # block downs
+        self.downs = nn.ModuleList([
+            DownBlock(
+                in_channels=hidden_channels[i],
+                out_channels=hidden_channels[i+1],
+                kernel_size=kernel_size,
+                fn_activation_type=fn_activation_type,
+                padding=padding,
+                padding_mode=padding_mode,
+                dilation=dilation,
+                stride=stride,
+                pooling_mode=pooling_mode,
+                batchnorm=batchnorm,
+                dropout=dropout
+            ) for i in range(len(hidden_channels) - 1)
+        ])
+
+
+        # out conv
+        self.outconv = OutConv(in_channels=hidden_channels[-1], out_channels=output_channels)
 
 
     def forward(self, x):
+        skip_connections = []
 
         x = self.conv(x)
-        downblock_outputs = []
+        skip_connections.append(x)
+
+        # downs blocks
+        for down in self.downs:
+            x = down(x)
+            skip_connections.append(x)
+
+
+        # ups blocks
+
+        # out conv
+        return self.outconv(x)
+            
+        
+        
 
 
 
