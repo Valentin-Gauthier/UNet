@@ -20,7 +20,7 @@ model:
   padding: 1
   padding_mode: "zeros"                                  # zeros, reflect, replicate, circular
   pooling_mode: "MaxPool"                                # Conv, MaxPool, AvgPool
-  unpooling_method: "Upsample"                           # Upsample, ConvTranspose 
+  unpooling_method: "ConvTranspose"                           # Upsample, ConvTranspose 
   unpooling_mode: "bilinear"                             # nearest, linear, bilinear, bicubic, trilinear
   dilation: 1
   stride: 1
@@ -29,7 +29,8 @@ model:
   sigmoid_at_end: False                                  # if False use BCEWithLogitsLoss
   # attention mechanisms
   use_se: False                                          # squeeze-exitation
-  use_ag: False                                          # attention-gate
+  use_ag: True                                          # attention-gate
+  ag_channels: 16                                        
   # other
   use_aspp: False                                        # aspp
 

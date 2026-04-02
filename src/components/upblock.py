@@ -3,6 +3,7 @@ import torch.nn as nn
 from collections import OrderedDict
 
 from src.components.doubleconv import DoubleConv
+from src.components.attentiongate import AttentionGate
 
 class UpBlock(nn.Module):
     """
@@ -28,6 +29,8 @@ class UpBlock(nn.Module):
                  stride:int=1,
                  batchnorm:bool=True,
                  dropout:float=None,
+                 use_ag:bool=False,
+                 compute_channels:int=16,
                  ):
         super().__init__()
 
@@ -57,6 +60,16 @@ class UpBlock(nn.Module):
             ) # resize HxW to skip connection size (x2) AND channels to skip connection count (/2)
             self.conv = nn.Identity()
 
+        self.use_ag = use_ag
+        if use_ag:
+            self.att_gate = AttentionGate(
+                skip_channels=out_channels,
+                up_channels=out_channels,
+                compute_channels=compute_channels,
+                fn_activation_type=fn_activation_type
+            )
+            
+
         self.block = DoubleConv(
             in_channels=out_channels*2, # take the concatenation of both image
             out_channels=out_channels,
@@ -75,6 +88,11 @@ class UpBlock(nn.Module):
         # resize image
         x1 = self.unpooling(x1)
         x1 = self.conv(x1)
+
+        # attention gate module
+        if self.use_ag:
+            x2 = self.att_gate(x1, x2)
+
         # merge image with skip connection
         x = torch.cat((x1, x2), dim=1)
 

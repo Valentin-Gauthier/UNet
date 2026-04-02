@@ -29,6 +29,7 @@ class UNet(nn.Module):
                  sigmoid_at_end:bool=False,
                  use_se:bool=False,
                  use_ag:bool=False,
+                 ag_channels:int=16,
                  use_aspp:bool=False
                  ):
         super().__init__()
@@ -83,7 +84,9 @@ class UNet(nn.Module):
                 dilation=dilation,
                 stride=stride,
                 batchnorm=batchnorm,
-                dropout=dropout
+                dropout=dropout,
+                use_ag=use_ag,
+                compute_channels=ag_channels
             ) for i in range(len(hidden_channels) -1, 0, -1)
         ])
 
