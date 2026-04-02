@@ -1,0 +1,54 @@
+paths:
+  images: ""
+  masks: ""
+  save: ""
+  name: ""
+
+dataset:
+  window_size: [256, 256]
+  stride: [128, 128]
+  train_size: 0.8
+  val_size: 0.1
+  test_size: 0.1
+
+model:
+  input_channels: 1
+  output_channels: 1
+  hidden_channels: [64, 128, 256, 512, 1024]
+  kernel_size: 3
+  fn_activation_type: "ReLU"                             # ReLU, Sigmoid
+  padding: 1
+  padding_mode: "zeros"                                  # zeros, reflect, replicate, circular
+  pooling_mode: "MaxPool"                                # Conv, MaxPool, AvgPool
+  unpooling_method: "Upsample"                           # Upsample, ConvTranspose 
+  unpooling_mode: "bilinear"                             # nearest, linear, bilinear, bicubic, trilinear
+  dilation: 1
+  stride: 1
+  dropout: 0.0
+  batchnorm: True
+  sigmoid_at_end: False                                  # if False use BCEWithLogitsLoss
+  # attention mechanisms
+  use_se: False                                          # squeeze-exitation
+  use_ag: False                                          # attention-gate
+  # other
+  use_aspp: False                                        # aspp
+
+
+training:
+  epochs: 500
+  early_stopping: 30
+  batch_size: 8
+  num_worker: 10
+  save_step: 10
+  save_n_checkpoints: 0
+
+  loss:
+    name: "BCEWithLogitsLoss"
+
+  optimizer:
+    name: "Adam"
+    learning_rate: 0.0001
+
+  scheduler:
+    name: "ReduceLROnPlateau" # CosineAnnealingLR / ReduceLROnPlateau / OneCycleLR / None / CosineAnnealingWarmRestarts
+

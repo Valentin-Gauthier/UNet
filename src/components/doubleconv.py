@@ -71,7 +71,7 @@ class DoubleConv(nn.Module):
 
         layers.append((f"{fn_activation_type}2", fn_activation_layer()))
 
-        if dropout is not None:
+        if dropout is not None and dropout > 0.0:
             layers.append(("dropout", nn.Dropout2d(dropout)))
 
         self.block = nn.Sequential(OrderedDict(layers))

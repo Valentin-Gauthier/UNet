@@ -4,6 +4,7 @@ from collections import OrderedDict
 
 from src.components.doubleconv import DoubleConv
 from src.components.downblock import DownBlock
+from src.components.upblock import UpBlock
 from src.components.outconv import OutConv
 
 class UNet(nn.Module):
@@ -19,6 +20,8 @@ class UNet(nn.Module):
                  padding:int=1,
                  padding_mode:str="zeros",
                  pooling_mode:str="MaxPool",
+                 unpooling_method:str="Upsample",
+                 unpooling_mode:str="bilinear",
                  dilation:int=1,
                  stride:int=1,
                  dropout:float=None,
@@ -67,10 +70,26 @@ class UNet(nn.Module):
             ) for i in range(len(hidden_channels) - 1)
         ])
 
+        self.ups = nn.ModuleList([
+            UpBlock(
+                in_channels=hidden_channels[i],
+                out_channels=hidden_channels[i-1],
+                hidden_channels=None,
+                unpooling_method=unpooling_method,
+                unpooling_mode=unpooling_mode,
+                fn_activation_type=fn_activation_type,
+                padding=padding,
+                padding_mode=padding_mode,
+                dilation=dilation,
+                stride=stride,
+                batchnorm=batchnorm,
+                dropout=dropout
+            ) for i in range(len(hidden_channels) -1, 0, -1)
+        ])
 
         # out conv
         out_layers = []
-        out_layers.append(("OutConv", OutConv(in_channels=hidden_channels[-1], out_channels=output_channels)))
+        out_layers.append(("OutConv", OutConv(in_channels=hidden_channels[0], out_channels=output_channels)))
         if sigmoid_at_end:
             out_layers.append(("Final Sigmoid", nn.Sigmoid()))
 
@@ -88,8 +107,13 @@ class UNet(nn.Module):
             x = down(x)
             skip_connections.append(x)
 
-
+        # x = last skip_connection
+        skip_connections.pop()
+        
         # ups blocks
+        for up in self.ups:
+            skip = skip_connections.pop()
+            x = up(x, skip)
 
         # out conv
         return self.outblock(x)
