@@ -7,6 +7,8 @@ from src.components.downblock import DownBlock
 from src.components.upblock import UpBlock
 from src.components.outconv import OutConv
 
+from src.components.aspp import ASPP
+
 class UNet(nn.Module):
     """
     Implementing a UNet
@@ -31,7 +33,9 @@ class UNet(nn.Module):
                  se_reduction:bool=16,
                  use_ag:bool=False,
                  ag_channels:int=16,
-                 use_aspp:bool=False
+                 use_aspp:bool=False,
+                 aspp_context_layers_size:list[int]=[3, 6, 9],
+                 aspp_context_channels_reduction:int=4,
                  ):
         super().__init__()
         
@@ -76,6 +80,15 @@ class UNet(nn.Module):
             ) for i in range(len(hidden_channels) - 1)
         ])
 
+        if use_aspp:
+            self.contextblock = ASPP(
+                in_channels=hidden_channels[-1], 
+                mid_channels=hidden_channels[-1] // aspp_context_channels_reduction, 
+                context_layers=aspp_context_layers_size
+                )
+        else:
+            self.contextblock = nn.Identity()
+
         self.ups = nn.ModuleList([
             UpBlock(
                 in_channels=hidden_channels[i],
@@ -119,6 +132,9 @@ class UNet(nn.Module):
 
         # x = last skip_connection
         skip_connections.pop()
+
+        # aspp
+        x = self.contextblock(x)
         
         # ups blocks
         for up in self.ups:

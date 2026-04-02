@@ -33,7 +33,9 @@ model:
   use_ag: True                                          # attention-gate
   ag_channels: 16                                        
   # other
-  use_aspp: False                                        # aspp
+  use_aspp: True                                        # aspp
+  aspp_context_layers_size: [3, 6, 9]
+  aspp_context_channels_reduction: 4          #  divide hidden_channels[-1] (need to be >= 1)
 
 
 training:
