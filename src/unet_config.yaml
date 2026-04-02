@@ -14,7 +14,7 @@ dataset:
 model:
   input_channels: 1
   output_channels: 1
-  hidden_channels: [64, 128, 256, 512, 1024]
+  hidden_channels: [64, 128, 256]
   kernel_size: 3
   fn_activation_type: "ReLU"                             # ReLU, Sigmoid
   padding: 1

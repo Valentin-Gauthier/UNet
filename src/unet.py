@@ -10,8 +10,63 @@ from src.components.outconv import OutConv
 from src.components.aspp import ASPP
 
 class UNet(nn.Module):
-    """
-    Implementing a UNet
+    """Attention-SE-ASPP-UNet configurable model.
+
+    Examples:
+
+    >>> from src.unet import UNet
+    >>> unet = UNet(**config['model'])
+
+    Args:
+        - input_channels (int): 
+                Number of input channels. Default to 1.
+        - output_channels (int): 
+                Number of output channels. Default to 1.
+        - hidden_channels (list[int]): 
+                Number of channels for every hidden layer. Default to [64, 128, 256, 512, 1024].
+        - kernel_size (int):
+                Size of the convolutional kernels. Default to 3.
+        - fn_activation_type (str):
+                Activation function used in the convolutions.
+                Supported values are 'ReLU' or 'Sigmoid'. Default to 'ReLU'.
+        - padding (int):
+                Padding size added to all four sides of the input. Default to 1.
+        - padding_mode (str):
+                Mode of the padding.
+                Supported values are 'zeros', 'reflect', 'replicate', 'circular'. Default to 'zeros'.
+        - pooling_mode (str):
+                Method used to decrease the spatial dimensions of the image in the encoding path.
+                Supported values are 'Conv' for Conv2d, 'MaxPool' or 'AvgPool'. Default to 'MaxPool'.
+        - unpooling_method (str):
+                Method used to increase the spatial dimensions in the decoding path.
+                Supported values are 'Upsample' or 'ConvTranspose'. Default to 'Upsample'.
+        - unpooling_mode (str):
+                Interpolation mode for the unpooling layer (if Upsample is used).
+                Supported values are 'nearest', 'linear', 'bilinear', 'bicubic', 'trilinear'. Default to 'bilinear'.
+        - dilation (int):
+                Spacing between kernel elements for the standard convolutions. Default to 1.
+        - stride (int):
+                Stride of the convolutions. Default to 1.
+        - dropout (float):
+                Dropout probability applied after the double convolutions. Set to None to disable. Default to None.
+        - batchnorm (bool):
+                If True, applies Batch Normalization after each convolution. Default to False.
+        - sigmoid_at_end (bool):
+                If True, applies a Sigmoid activation to the final output (useful for binary segmentation). Default to False.
+        - use_se (bool):
+                If True, integrates Squeeze-and-Excitation (SE) blocks for channel attention. Default to False.
+        - se_reduction (int):
+                Reduction ratio for the Squeeze-and-Excitation blocks. Default to 16.
+        - use_ag (bool):
+                If True, integrates Attention Gates (AG) in the decoding path for spatial attention. Default to False.
+        - ag_channels (int):
+                Number of intermediate compute channels inside the Attention Gates. Default to 16.
+        - use_aspp (bool):
+                If True, inserts an Atrous Spatial Pyramid Pooling (ASPP) module at the bottleneck. Default to False.
+        - aspp_context_layers_size (list[int]):
+                List of dilation rates for the parallel branches of the ASPP module. Default to [3, 6, 9].
+        - aspp_context_channels_reduction (int):
+                Reduction factor applied to the intermediate channels inside the ASPP module to save memory. Default to 4.
     """
     def __init__(self,
                  input_channels:int=1,
@@ -30,7 +85,7 @@ class UNet(nn.Module):
                  batchnorm:bool=False,
                  sigmoid_at_end:bool=False,
                  use_se:bool=False,
-                 se_reduction:bool=16,
+                 se_reduction:int=16,
                  use_ag:bool=False,
                  ag_channels:int=16,
                  use_aspp:bool=False,
