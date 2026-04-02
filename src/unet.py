@@ -28,6 +28,7 @@ class UNet(nn.Module):
                  batchnorm:bool=False,
                  sigmoid_at_end:bool=False,
                  use_se:bool=False,
+                 se_reduction:bool=16,
                  use_ag:bool=False,
                  ag_channels:int=16,
                  use_aspp:bool=False
@@ -51,7 +52,9 @@ class UNet(nn.Module):
             dilation=dilation,
             stride=stride,
             batchnorm=batchnorm,
-            dropout=dropout
+            dropout=dropout,
+            use_se=use_se,
+            se_reduction=se_reduction
         )
 
         # block downs
@@ -67,7 +70,9 @@ class UNet(nn.Module):
                 stride=stride,
                 pooling_mode=pooling_mode,
                 batchnorm=batchnorm,
-                dropout=dropout
+                dropout=dropout,
+                use_se=use_se,
+                se_reduction=se_reduction
             ) for i in range(len(hidden_channels) - 1)
         ])
 
@@ -86,7 +91,9 @@ class UNet(nn.Module):
                 batchnorm=batchnorm,
                 dropout=dropout,
                 use_ag=use_ag,
-                compute_channels=ag_channels
+                compute_channels=ag_channels,
+                use_se=use_se,
+                se_reduction=se_reduction
             ) for i in range(len(hidden_channels) -1, 0, -1)
         ])
 

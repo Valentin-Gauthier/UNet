@@ -30,6 +30,8 @@ class DownBlock(nn.Module):
                  pooling_mode:str="MaxPool",
                  batchnorm:bool=True,
                  dropout:bool=False,
+                 use_se:bool=False,
+                 se_reduction:int=16,
                  ):
         super().__init__()
         
@@ -72,6 +74,8 @@ class DownBlock(nn.Module):
             stride=stride,
             batchnorm=batchnorm,
             dropout=dropout,
+            use_se=use_se,
+            se_reduction=se_reduction
         )))
 
         self.block = nn.Sequential(OrderedDict(layers))

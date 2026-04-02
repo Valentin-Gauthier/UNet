@@ -1,6 +1,8 @@
 import torch.nn as nn
 from collections import OrderedDict
 
+from src.components.squeezeexcitation import SqueezeExcitation
+
 class DoubleConv(nn.Module):
     """
     (conv -> batchnorm -> ReLu) * 2 + dropout (optional)
@@ -23,13 +25,15 @@ class DoubleConv(nn.Module):
                  stride:int=1,
                  batchnorm:bool=True,
                  dropout:float=None,
+                 use_se:bool=False,
+                 se_reduction:int=16,
                  ):
         super().__init__()
 
         if hidden_channels is None:
             hidden_channels = out_channels
 
-        # doesnt need to add bias if we compute BatchNormsrc/components/doubleconv.py
+        # doesnt need to add bias if we compute BatchNorm
         use_bias = not batchnorm
 
         layers = []
@@ -70,6 +74,12 @@ class DoubleConv(nn.Module):
             layers.append(("batchnorm2", nn.BatchNorm2d(out_channels)))
 
         layers.append((f"{fn_activation_type}2", fn_activation_layer()))
+
+        if use_se:
+            layers.append(("SqueezeExcitation", SqueezeExcitation(
+                in_channels=out_channels,
+                reduction_ratio=se_reduction
+            )))
 
         if dropout is not None and dropout > 0.0:
             layers.append(("dropout", nn.Dropout2d(dropout)))

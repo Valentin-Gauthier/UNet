@@ -31,6 +31,8 @@ class UpBlock(nn.Module):
                  dropout:float=None,
                  use_ag:bool=False,
                  compute_channels:int=16,
+                 use_se:bool=False,
+                 se_reduction:int=16,
                  ):
         super().__init__()
 
@@ -81,7 +83,9 @@ class UpBlock(nn.Module):
             dilation=dilation,
             stride=stride,
             batchnorm=batchnorm,
-            dropout=dropout
+            dropout=dropout,
+            use_se=use_se,
+            se_reduction=se_reduction
         )
             
     def forward(self, x1, x2):

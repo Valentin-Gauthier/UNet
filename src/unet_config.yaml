@@ -28,7 +28,8 @@ model:
   batchnorm: True
   sigmoid_at_end: False                                  # if False use BCEWithLogitsLoss
   # attention mechanisms
-  use_se: False                                          # squeeze-exitation
+  use_se: True
+  se_reduction: 16                                          # squeeze-exitation
   use_ag: True                                          # attention-gate
   ag_channels: 16                                        
   # other
