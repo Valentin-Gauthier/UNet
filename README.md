@@ -1,6 +1,6 @@
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![PyTorch](https://img.shields.io/badge/PyTorch-%23EE4C2C.svg?logo=PyTorch&logoColor=white)](https://pytorch.org/)
+[![Python](https://img.shields.io/badge/python-3.12+-green.svg)](https://www.python.org/downloads/)
 
 # Attention-SE-ASPP-UNet
 
@@ -26,8 +26,8 @@ This model integrates several advanced mechanisms to improve standard U-Net perf
 [À COMPLÉTER : Explique comment installer ton projet et ses dépendances]
 
 ```bash
-git clone [https://github.com/TonPseudo/TonProjet.git](https://github.com/TonPseudo/TonProjet.git)
-cd TonProjet
+git clone https://github.com/Valentin-Gauthier/Attention-SE-ASPP-UNet.git
+cd Attention-SE-ASPP-UNet
 pip install -r requirements.txt
 ```
 
