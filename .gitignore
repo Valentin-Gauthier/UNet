@@ -1,6 +1,9 @@
 # env
 unet_env/
 
+# test notebook
+*.ipynb
+
 # fichiers python temporaires
 __pycache__/
 *.pyc
