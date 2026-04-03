@@ -148,7 +148,6 @@ class UNet(nn.Module):
             UpBlock(
                 in_channels=hidden_channels[i],
                 out_channels=hidden_channels[i-1],
-                hidden_channels=None,
                 unpooling_method=unpooling_method,
                 unpooling_mode=unpooling_mode,
                 fn_activation_type=fn_activation_type,

@@ -18,7 +18,6 @@ class UpBlock(nn.Module):
     def __init__(self, 
                  in_channels:int,
                  out_channels:int,
-                 hidden_channels:int=None,
                  kernel_size:int=3,
                  unpooling_method:str="Upsample",
                  unpooling_mode:str="bilinear", # nearest, linear, bilinear, bicubic, trilinear
@@ -75,7 +74,6 @@ class UpBlock(nn.Module):
         self.block = DoubleConv(
             in_channels=out_channels*2, # take the concatenation of both image
             out_channels=out_channels,
-            hidden_channels=hidden_channels,
             kernel_size=kernel_size,
             fn_activation_type=fn_activation_type,
             padding=padding,
