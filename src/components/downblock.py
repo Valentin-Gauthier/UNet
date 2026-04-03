@@ -29,7 +29,7 @@ class DownBlock(nn.Module):
                  stride:int=1,
                  pooling_mode:str="MaxPool",
                  batchnorm:bool=True,
-                 dropout:bool=False,
+                 dropout:list[float]=False,
                  use_se:bool=False,
                  se_reduction:int=16,
                  ):

@@ -14,7 +14,7 @@ dataset:
 model:
   input_channels: 1
   output_channels: 1
-  hidden_channels: [64, 128, 256]
+  hidden_channels: [64, 128, 256, 512, 1024]
   kernel_size: 3
   fn_activation_type: "ReLU"                             # ReLU, Sigmoid
   padding: 1
@@ -24,7 +24,7 @@ model:
   unpooling_mode: "bilinear"                             # nearest, linear, bilinear, bicubic, trilinear
   dilation: 1
   stride: 1
-  dropout: 0.0
+  dropout: [0.0, 0.0, 0.2, 0.5, 0.5]                         # dropout probability per depth level (mirrored in upblocks)
   batchnorm: True
   sigmoid_at_end: False                                  # if False use BCEWithLogitsLoss
   # attention mechanisms

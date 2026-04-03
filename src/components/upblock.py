@@ -27,7 +27,7 @@ class UpBlock(nn.Module):
                  dilation:int=1,
                  stride:int=1,
                  batchnorm:bool=True,
-                 dropout:float=None,
+                 dropout:list[float]=None,
                  use_ag:bool=False,
                  compute_channels:int=16,
                  use_se:bool=False,

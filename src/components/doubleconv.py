@@ -24,7 +24,7 @@ class DoubleConv(nn.Module):
                  dilation:int=1,
                  stride:int=1,
                  batchnorm:bool=True,
-                 dropout:float=None,
+                 dropout:list[float]=None,
                  use_se:bool=False,
                  se_reduction:int=16,
                  ):

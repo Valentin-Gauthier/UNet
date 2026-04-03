@@ -8,7 +8,7 @@ class ASPP(nn.Module):
     ASPP (Atrous Spacial Pyramid Pooling)
     """
 
-    def __init__(self, in_channels:int, mid_channels:int, context_layers:int=[3, 6, 9]):
+    def __init__(self, in_channels:int, mid_channels:int, context_layers:int=[3, 6, 9], dropout:list[float]=None):
         super().__init__()
 
         self.branches = nn.ModuleList()
@@ -29,7 +29,16 @@ class ASPP(nn.Module):
         )
 
         nb_channels = (len(context_layers) + 2) * mid_channels
-        self.merging_conv = nn.Conv2d(in_channels=nb_channels, out_channels=in_channels, kernel_size=1)
+
+        merge_layers = [
+            nn.Conv2d(in_channels=nb_channels, out_channels=in_channels, kernel_size=1)
+        ]
+
+        if dropout is not None and dropout > 0.0:
+            merge_layers.append(nn.Dropout2d(p=dropout))
+
+        self.merging_conv = nn.Sequential(*merge_layers)
+
 
     def forward(self, x):
         res = []

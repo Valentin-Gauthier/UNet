@@ -47,8 +47,10 @@ class UNet(nn.Module):
                 Spacing between kernel elements for the standard convolutions. Default to 1.
         - stride (int):
                 Stride of the convolutions. Default to 1.
-        - dropout (float):
-                Dropout probability applied after the double convolutions. Set to None to disable. Default to None.
+        - dropout (list[float]): 
+                Dropout probabilities applied after the double convolutions at each depth level. 
+                Must match the length of hidden_channels if it's a list. 
+                Set to None or 0.0 to disable. Default to 0.0.
         - batchnorm (bool):
                 If True, applies Batch Normalization after each convolution. Default to False.
         - sigmoid_at_end (bool):
@@ -81,7 +83,7 @@ class UNet(nn.Module):
                  unpooling_mode:str="bilinear",
                  dilation:int=1,
                  stride:int=1,
-                 dropout:float=None,
+                 dropout:list[float]=0.0,
                  batchnorm:bool=False,
                  sigmoid_at_end:bool=False,
                  use_se:bool=False,
@@ -100,6 +102,12 @@ class UNet(nn.Module):
                              f"Padding must be equal to {kernel_size // 2} for kernel_size of {kernel_size}."
                              f"Padding provided : {padding}")
         
+        # dropout
+        if isinstance(dropout, float):
+            dropout = [dropout] * len(hidden_channels)
+        elif dropout is None:
+            dropout = [0.0] * len(hidden_channels)
+
         # first DoubleConv
         self.conv = DoubleConv(
             in_channels=input_channels,
@@ -111,7 +119,7 @@ class UNet(nn.Module):
             dilation=dilation,
             stride=stride,
             batchnorm=batchnorm,
-            dropout=dropout,
+            dropout=dropout[0],
             use_se=use_se,
             se_reduction=se_reduction
         )
@@ -129,7 +137,7 @@ class UNet(nn.Module):
                 stride=stride,
                 pooling_mode=pooling_mode,
                 batchnorm=batchnorm,
-                dropout=dropout,
+                dropout=dropout[i+1],
                 use_se=use_se,
                 se_reduction=se_reduction
             ) for i in range(len(hidden_channels) - 1)
@@ -139,7 +147,8 @@ class UNet(nn.Module):
             self.contextblock = ASPP(
                 in_channels=hidden_channels[-1], 
                 mid_channels=hidden_channels[-1] // aspp_context_channels_reduction, 
-                context_layers=aspp_context_layers_size
+                context_layers=aspp_context_layers_size,
+                dropout=dropout[-1]
                 )
         else:
             self.contextblock = nn.Identity()
@@ -156,7 +165,7 @@ class UNet(nn.Module):
                 dilation=dilation,
                 stride=stride,
                 batchnorm=batchnorm,
-                dropout=dropout,
+                dropout=dropout[i-1],
                 use_ag=use_ag,
                 compute_channels=ag_channels,
                 use_se=use_se,
