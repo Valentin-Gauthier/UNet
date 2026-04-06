@@ -23,8 +23,6 @@ This model integrates several advanced mechanisms to improve standard U-Net perf
 
 ## Installation
 
-[À COMPLÉTER : Explique comment installer ton projet et ses dépendances]
-
 ```bash
 git clone https://github.com/Valentin-Gauthier/Attention-SE-ASPP-UNet.git
 cd Attention-SE-ASPP-UNet
@@ -53,10 +51,9 @@ unet = UNet(**config["model"])
 
 ## Dataset & Training
 
-[À COMPLÉTER : Décris ici le jeu de données que tu utilises, son format, et comment lancer le script d'entraînement (ex: `python train.py`)]
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
