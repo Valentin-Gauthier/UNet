@@ -6,8 +6,6 @@
 
 A highly configurable U-Net architecture built with PyTorch. 
 
-[À COMPLÉTER : Rédige ici 2 ou 3 phrases expliquant le but de ton projet. Par exemple : "Ce modèle a été conçu pour la segmentation sémantique d'images médicales..."]
-
 ---
 
 ## Architecture
