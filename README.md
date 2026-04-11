@@ -59,7 +59,7 @@ This project is optimized for multi-GPU training using PyTorch's ```torchrun```.
 
 ```bash
 # For a single node with 1 GPU:
-torchrun --standalone --nproc_per_node=1 -m src.unet.train
+torchrun --standalone --nproc_per_node=1 -m src.unet.train --config unet_config.yaml
 
 # For a single node with multiple GPUs (e.g., 4):
 torchrun --standalone --nproc_per_node=4 -m src.unet.train
