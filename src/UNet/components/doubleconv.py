@@ -1,7 +1,7 @@
 import torch.nn as nn
 from collections import OrderedDict
 
-from src.components.squeezeexcitation import SqueezeExcitation
+from .squeezeexcitation import SqueezeExcitation
 
 class DoubleConv(nn.Module):
     """

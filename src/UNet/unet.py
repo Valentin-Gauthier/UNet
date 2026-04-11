@@ -1,13 +1,7 @@
-import torch
 import torch.nn as nn
 from collections import OrderedDict
 
-from src.components.doubleconv import DoubleConv
-from src.components.downblock import DownBlock
-from src.components.upblock import UpBlock
-from src.components.outconv import OutConv
-
-from src.components.aspp import ASPP
+from .components import DoubleConv, DownBlock, UpBlock, OutConv, ASPP
 
 class UNet(nn.Module):
     """Attention-SE-ASPP-UNet configurable model.

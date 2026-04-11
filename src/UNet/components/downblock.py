@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 from collections import OrderedDict
 
-from src.components.doubleconv import DoubleConv
+from .doubleconv import DoubleConv
 
 class DownBlock(nn.Module):
     """

@@ -1,5 +1,8 @@
 # env
 unet_env/
+unet.egg-info/
+
+# fichier note
 
 # test notebook
 *.ipynb
