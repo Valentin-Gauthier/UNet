@@ -6,8 +6,6 @@
 
 A highly configurable U-Net architecture built with PyTorch. 
 
-[À COMPLÉTER : Rédige ici 2 ou 3 phrases expliquant le but de ton projet. Par exemple : "Ce modèle a été conçu pour la segmentation sémantique d'images médicales..."]
-
 ---
 
 ## Architecture
@@ -22,8 +20,6 @@ This model integrates several advanced mechanisms to improve standard U-Net perf
 ---
 
 ## Installation
-
-[À COMPLÉTER : Explique comment installer ton projet et ses dépendances]
 
 ```bash
 git clone https://github.com/Valentin-Gauthier/Attention-SE-ASPP-UNet.git
@@ -53,10 +49,9 @@ unet = UNet(**config["model"])
 
 ## Dataset & Training
 
-[À COMPLÉTER : Décris ici le jeu de données que tu utilises, son format, et comment lancer le script d'entraînement (ex: `python train.py`)]
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
