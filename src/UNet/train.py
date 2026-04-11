@@ -1,6 +1,6 @@
 import yaml
 import argparse
-from src.UNet.unet import UNet
+from src.unet.unet import UNet
 
 def main(
         config_path:str,
@@ -22,6 +22,7 @@ def main(
 
 
     model = UNet(**config["model"])
+    print(model)
 
 
 
@@ -33,7 +34,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--config",
         type=str,
-        default="src/UNet/unet_config.yaml",
+        default="configs/unet_config.yaml",
         help="Path for the unet yaml config file."
     )
 
