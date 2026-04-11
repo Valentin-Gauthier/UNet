@@ -24,6 +24,12 @@ This model integrates several advanced mechanisms to improve standard U-Net perf
 ```bash
 git clone https://github.com/Valentin-Gauthier/Attention-SE-ASPP-UNet.git
 cd Attention-SE-ASPP-UNet
+
+# Create and activate your virtual environment (recommended)
+python3 -m venv venv
+source venv/bin/activate
+
+# Install the requirements
 pip install -r requirements.txt
 ```
 
@@ -31,24 +37,34 @@ pip install -r requirements.txt
 
 ## Quick Start
 
-Instantiating the model is straightforward and fully configurable:
+Instantiating the model is straightforward and fully configurable via the YAML configuration file:
 
-```python
+```bash
 import torch
 import yaml
-
 from src.unet import UNet
 
-with open("src/unet_config.yaml", 'r', encoding="utf-8") as f:
+# Load configuration
+with open("configs/unet_config.yaml", 'r', encoding="utf-8") as f:
     config = yaml.safe_load(f)
 
+# Initialize the model
 unet = UNet(**config["model"])
 ```
 
 ---
 
-## Dataset & Training
+## Training (Distributed Data Parallel)
+This project is optimized for multi-GPU training using PyTorch's ```torchrun```. Even if you only have 1 GPU, ```torchrun``` is the standard and recommended way to launch the training script. Ensure your paths and hyperparameters are correctly set in your configuration file, then run from the root directory:
 
+```bash
+# For a single node with 1 GPU:
+torchrun --standalone --nproc_per_node=1 -m src.unet.train
+
+# For a single node with multiple GPUs (e.g., 4):
+torchrun --standalone --nproc_per_node=4 -m src.unet.train
+```
+Note for Windows users: DDP is natively optimized for Linux/WSL using the nccl backend. If you need to run tests on native Windows, you can override the backend by adding the --backend gloo argument.
 
 ---
 
