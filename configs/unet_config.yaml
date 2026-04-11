@@ -1,10 +1,11 @@
 paths:
-  images: ""
-  masks: ""
-  save: ""
-  name: ""
+  images: "/home/valentin/UNet/data/images"
+  masks: "/home/valentin/UNet/data/masks"
+  save_dir: "/home/valentin/UNet/checkpoints"
+  folder_name: "run_BCEWithLogitsLoss_ReduceLROnPlateau_Adam"
 
 dataset:
+  mode: "rasterio"
   window_size: [256, 256]
   stride: [128, 128]
   train_size: 0.8
@@ -14,7 +15,7 @@ dataset:
 model:
   input_channels: 1
   output_channels: 1
-  hidden_channels: [64, 128, 256, 512, 1024]
+  hidden_channels: [64, 128, 256]
   kernel_size: 3
   fn_activation_type: "ReLU"                             # ReLU, Sigmoid
   padding: 1
@@ -42,17 +43,29 @@ training:
   epochs: 500
   early_stopping: 30
   batch_size: 8
-  num_worker: 10
+  num_workers: 10
   save_step: 10
   save_n_checkpoints: 0
 
-  loss:
-    name: "BCEWithLogitsLoss"
+  validation:
+    threshold: 0.5                   # Binarization threshold
+
+  criterion:
+    name: "BCEWithLogitsLoss"       # BCE / BCEWithLogitsLoss / BCEDiceLoss
+    bce_weight: 0.5                 # BCEDiceLoss
+    dice_weight: 0.5                # BCEDiceLoss
+    smooth: 1.0e-6                  # BCEDiceLoss
 
   optimizer:
-    name: "Adam"
+    name: "Adam"                    # None / Adam / SGD / RMSProp / Adagrad / AdamW
     learning_rate: 0.0001
+    weight_decay: 0.0001            
 
   scheduler:
-    name: "ReduceLROnPlateau" # CosineAnnealingLR / ReduceLROnPlateau / OneCycleLR / None / CosineAnnealingWarmRestarts
+    name: "ReduceLROnPlateau"       # None / CosineAnnealingLR / ReduceLROnPlateau / OneCycleLR / CosineAnnealingWarmRestarts
+    factor: 0.5                     # ReduceLROnPlateau
+    patience: 50                    # ReduceLROnPlateau
+    min_lr: 1.0e-6                  # ReduceLROnPlateau / CosineAnnealingLR / CosineAnnealingWarmRestarts
+    T_0: 50                         # CosineAnnealingWarmRestarts
+    T_mult: 2                       # CosineAnnealingWarmRestarts
 

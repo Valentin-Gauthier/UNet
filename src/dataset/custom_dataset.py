@@ -10,6 +10,18 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 
 
+def remove_nan(image):
+    image[np.isnan(image)] = np.nanmean(image)
+    return image
+
+def clean_mask(mask):
+    mask[mask == -9999] = 0
+    return mask
+
+def normalize_data(data):
+    return (data - np.min(data)) / (np.max(data) - np.min(data))
+
+
 def open_rasterio_dataset(df:pd.DataFrame, 
                           data_path:str, 
                           masks_path:str, 
@@ -57,20 +69,16 @@ def split_dataset(df:pd.DataFrame, train_val_test:tuple[int]=(0.8, 0.1, 0.1), ra
     print(f"Dataset split into (Train {len(train_df)} | Validation {len(val_df)} | Test {len(test_df)})")
     return train_df, val_df, test_df
 
-def get_dataset(
-        data_path:str, 
+
+
+def get_dataframes(
+        data_path:str,
         masks_path:str,
-        mode:str="default", # default -> image de la bonne taille | rasterio -> grande image a decouper selon la taille et le stride | .npy numpy
+        mode:str="default",
         window_size:tuple=(256, 256),
         stride:tuple=(128, 128),
         train_val_test:tuple=(0.8, 0.1, 0.1),
-        data_augmentation:bool=False
-        ) -> pd.DataFrame:
-    """
-    """
-
-    df = pd.DataFrame()
-
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, torch.utils.data.Dataset]:
     # lister les images present dans le dossier
     data_set = set(f for f in os.listdir(data_path))
     masks_set = set(f for f in os.listdir(masks_path))
@@ -87,29 +95,24 @@ def get_dataset(
     valid_files.sort()
 
     if len(valid_files) == 0:
-        raise ValueError(f"Empty Dataset")
+        raise ValueError(f"Empty Dataset : Files not founds.")
     
-    df["filename"] = valid_files
+    df = pd.DataFrame({"filename": valid_files})
 
-    # remplir le dataset avec les images suivants le type de mode : default | rasterio |.npy
     if mode == "rasterio":
         df = open_rasterio_dataset(df, data_path, masks_path, window_size, stride)
-        DatasetClass = RasterioDataset
-
-    if mode == "default":
+        TargetDatasetClass = RasterioDataset
+    elif mode == "numpy":
+        # TargetDatasetClass = NumpyDataset
         pass
-    if mode == "numpy":
-        pass
-
-    # split dataset into train/val/test
+    elif mode == "default":
+        TargetDatasetClass = CustomDataset
+    else:
+        raise ValueError(f"Privided mode : {mode} isnt recognized.")
+    
     train_df, val_df, test_df = split_dataset(df, train_val_test)
 
-    train_dataset = DatasetClass(train_df, data_path, masks_path, window_size, data_augmentation)
-    val_dataset = DatasetClass(val_df, data_path, masks_path, window_size)
-    test_dataset = DatasetClass(test_df, data_path, masks_path, window_size)
-
-    return train_dataset, val_dataset, test_dataset
-
+    return train_df, val_df, test_df, TargetDatasetClass
 
 
 class CustomDataset(torch.utils.data.Dataset):
@@ -141,8 +144,7 @@ class CustomDataset(torch.utils.data.Dataset):
         image, mask = self._load_files(idx)
 
         if self.data_augmentation:
-            # apply a random rotation of the image
-            pass
+            pass # TODO: Transformations
 
         return image, mask
 
@@ -161,12 +163,14 @@ class RasterioDataset(CustomDataset):
         w = Window(col_off=x_origin, row_off=y_origin, width=self.window_size[1], height=self.window_size[0])
 
         with rasterio.open(img_path) as src:
-            image = src.read(1, window=w)
-            # image = remove_nan(image)
+            image = src.read([1], window=w)
+            image = remove_nan(image)
+            image = normalize_data(image)
             image = torch.from_numpy(image)
 
         with rasterio.open(mask_path) as src:
-            mask = src.read(1, window=w)
+            mask = src.read([1], window=w)
+            mask = clean_mask(mask)
             mask = torch.from_numpy(mask)
 
         return image, mask
