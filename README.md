@@ -39,7 +39,7 @@ pip install -r requirements.txt
 
 Instantiating the model is straightforward and fully configurable via the YAML configuration file:
 
-```bash
+```python
 import torch
 import yaml
 from src.unet import UNet
@@ -57,7 +57,7 @@ unet = UNet(**config["model"])
 ## Training (Distributed Data Parallel)
 This project is optimized for multi-GPU training using PyTorch's ```torchrun```. Even if you only have 1 GPU, ```torchrun``` is the standard and recommended way to launch the training script. Ensure your paths and hyperparameters are correctly set in your configuration file, then run from the root directory:
 
-```bash
+```python
 # For a single node with 1 GPU:
 torchrun --standalone --nproc_per_node=1 -m src.unet.train
 
