@@ -106,7 +106,7 @@ def main(config_path:str, nvidia_protocol:str):
     with open(config_path, 'r', encoding="utf-8") as f:
         config = yaml.safe_load(f)
 
-    save_dir = f"{config["paths"]["save_dir"]}/{config["paths"]["folder_name"]}"
+    save_dir = f'{config["paths"]["save_dir"]}/{config["paths"]["folder_name"]}'
     writer = None
 
     if is_master:
@@ -152,7 +152,7 @@ def main(config_path:str, nvidia_protocol:str):
         )
 
         # validate 1 epoch
-        current_val_loss, val_acc, val_qual, val_rec = validate_one_epoch(
+        current_val_loss, val_acc, val_iou, val_rec = validate_one_epoch(
             model=model,
             data_loader=val_loader,
             criterion=criterion,
@@ -165,13 +165,13 @@ def main(config_path:str, nvidia_protocol:str):
         if is_master:
             train_loss_history.append(current_train_loss)
             val_loss_history.append(current_val_loss)
-            print(f"Epoch {epoch:03d} | Train : {current_train_loss:.4f} | Val : {current_val_loss:.4f} | Accuracy : {val_acc:.2f}")
+            print(f"Epoch {epoch:03d} | Train : {current_train_loss:.4f} | Val : {current_val_loss:.4f} | Accuracy : {val_acc:.2f} | IoU : {val_iou:.2f} | Recall : {val_rec:.2f}")
 
             writer.add_scalar("Loss/Train", current_train_loss, epoch)
             writer.add_scalar("Loss/Validation", current_val_loss, epoch)
             writer.add_scalar("Hyperparameters/LearningRate", optimizer.param_groups[0]["lr"], epoch)
             writer.add_scalar('Metrics/Accuracy', val_acc, epoch)
-            writer.add_scalar('Metrics/Quality', val_qual, epoch)
+            writer.add_scalar('Metrics/IoU', val_iou, epoch)
             writer.add_scalar('Metrics/Recall', val_rec, epoch)
 
             if current_val_loss < best_val_loss:
@@ -232,7 +232,7 @@ def main(config_path:str, nvidia_protocol:str):
         best_model_path = f"{save_dir}/best_model.pth"
         model.module.load_state_dict(torch.load(best_model_path, map_location={"cuda:%d" % 0: "cuda:%d" % local_rank}))
 
-        test_loss, test_acc, test_qual, test_rec = validate_one_epoch(
+        test_loss, test_acc, test_iou, test_rec = validate_one_epoch(
             model=model,
             data_loader=test_loader,
             criterion=criterion,
@@ -249,19 +249,19 @@ def main(config_path:str, nvidia_protocol:str):
             print(f"Final results from best model : \n")
             print(f"Test Loss               : {test_loss:.4f}") 
             print(f"Test Accuracy           : {test_acc:.2f}")   
-            print(f"Test Quality            : {test_qual:.2f}")   
+            print(f"Test IoU                : {test_iou:.2f}")   
             print(f"Test Recall             : {test_rec:.2f}")        
 
             writer.add_scalar("Test/Loss", test_loss, 0)
             writer.add_scalar('Test/Accuracy', test_acc, 0)
-            writer.add_scalar('Test/Quality', test_qual, 0)
+            writer.add_scalar('Test/Quality', test_iou, 0)
             writer.add_scalar('Test/Recall', test_rec, 0)
 
             with open(f"{save_dir}/results.txt", 'w', encoding="utf-8") as f:
-                f.write(f"Training on {train_size} images.")
-                f.write(f"Evaluate on {val_size} images.")
-                f.write(f"Test on {test_size} images.")
-                f.write(f"Test Loss: {test_loss:.4f}\nAccuracy: {test_acc:.2f}\nQuality: {test_qual:.2f}\nRecall: {test_rec:.2f}\n")
+                f.write(f"Training on {train_size} images.\n")
+                f.write(f"Evaluate on {val_size} images.\n")
+                f.write(f"Test on {test_size} images.\n")
+                f.write(f"Test Loss: {test_loss:.4f}\nAccuracy: {test_acc:.2f}\nIoU: {test_iou:.2f}\nRecall: {test_rec:.2f}\n")
 
             writer.flush()
             writer.close()
@@ -288,4 +288,8 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
+    if args.backend == "gloo":
+        os.environ["USE_LIBUV"] = "0"
+
     main(config_path=args.config, nvidia_protocol=args.backend)
+

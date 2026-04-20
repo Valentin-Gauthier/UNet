@@ -22,6 +22,30 @@ def normalize_data(data):
     return (data - np.min(data)) / (np.max(data) - np.min(data))
 
 
+def compute_metrics(pred, target, epsilon=1e-6):
+    """
+    Compute : 
+        - Accuracy
+        - Intersection over Union :
+        - Recall 
+    """
+    # convert image/mask to boolean
+    pred = pred.bool()
+    target = target.bool()
+
+    TP = (pred & target).sum().float()
+    FP = (pred & ~target).sum().float()
+    TN = (~pred & ~target).sum().float()
+    FN = (~pred & target).sum().float()
+
+    accuracy = 100 * (TP + TN) / (TP + FP + TN + FN + epsilon)
+    iou = 100 * TP / (TP + FP + FN + epsilon)
+    recall = 100 * TP / (TP + FN + epsilon)
+
+    return accuracy.item(), iou.item(), recall.item()
+
+
+
 def open_rasterio_dataset(df:pd.DataFrame, 
                           data_path:str, 
                           masks_path:str, 

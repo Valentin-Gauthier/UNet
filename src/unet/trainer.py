@@ -2,6 +2,8 @@ import torch
 import torch.distributed as dist
 from tqdm import tqdm
 
+from src.dataset import compute_metrics
+
 def train_one_epoch(
         model,
         data_loader, 
@@ -78,9 +80,9 @@ def validate_one_epoch(
             running_loss += loss.item()
 
             pred_bin = (pred > threshold).float()
-            target = mask.cpu()
+            target = mask
 
-            acc, qual, rec = 0, 0, 0 # TODO
+            acc, qual, rec = compute_metrics(pred_bin, target)
             running_acc += acc
             running_qual += qual
             running_rec += rec
