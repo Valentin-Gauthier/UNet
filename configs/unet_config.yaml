@@ -1,7 +1,7 @@
 paths:
-  images: "/home/valentin/UNet/data/images"
-  masks: "/home/valentin/UNet/data/masks"
-  save_dir: "/home/valentin/UNet/checkpoints"
+  images: "/home/valentin/Attention-SE-ASPP-UNet/data/images"
+  masks: "/home/valentin/Attention-SE-ASPP-UNet/data/masks"
+  save_dir: "/home/valentin/Attention-SE-ASPP-UNet/checkpoints"
   folder_name: "run_BCEWithLogitsLoss_ReduceLROnPlateau_Adam"
 
 dataset:
@@ -40,7 +40,7 @@ model:
 
 
 training:
-  epochs: 500
+  epochs: 5
   early_stopping: 30
   batch_size: 8
   num_workers: 10
