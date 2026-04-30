@@ -2,8 +2,8 @@ import torch
 import torch.nn as nn
 from collections import OrderedDict
 
-from .doubleconv import DoubleConv
-from .attentiongate import AttentionGate
+from unet.components.doubleconv import DoubleConv
+from unet.components.attentiongate import AttentionGate
 
 class UpBlock(nn.Module):
     """

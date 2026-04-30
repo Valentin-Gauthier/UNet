@@ -2,7 +2,7 @@ import torch
 import torch.distributed as dist
 from tqdm import tqdm
 
-from src.dataset import compute_metrics
+from dataset import compute_metrics
 
 def train_one_epoch(
         model,

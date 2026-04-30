@@ -10,9 +10,9 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader
 from torch.utils.data.distributed import DistributedSampler
 
-from src.unet import UNet, get_optimizer, get_criterion, get_scheduler, train_one_epoch, validate_one_epoch
-from src.dataset import get_dataframes
-from src.utils import save_learning_curves, save_prediction_image
+from unet import UNet, get_optimizer, get_criterion, get_scheduler, train_one_epoch, validate_one_epoch
+from dataset import get_dataframes
+from utils import save_learning_curves, save_prediction_image
 
 
 
@@ -51,7 +51,7 @@ def build_dataloaders(config:dict):
         data_path=config["paths"]["images"],
         masks_path=config["paths"]["masks"],
         window_size=config["dataset"]["window_size"],
-        data_augmentation=True
+        data_augmentation=False
     )
 
     test_dataset = DatasetClass(
@@ -59,7 +59,7 @@ def build_dataloaders(config:dict):
         data_path=config["paths"]["images"],
         masks_path=config["paths"]["masks"],
         window_size=config["dataset"]["window_size"],
-        data_augmentation=True
+        data_augmentation=False
     )
 
     # Sampler & Loaders

@@ -21,22 +21,22 @@ model:
   padding: 1
   padding_mode: "zeros"                                  # zeros, reflect, replicate, circular
   pooling_mode: "MaxPool"                                # Conv, MaxPool, AvgPool
-  unpooling_method: "ConvTranspose"                           # Upsample, ConvTranspose 
+  unpooling_method: "ConvTranspose"                      # Upsample, ConvTranspose 
   unpooling_mode: "bilinear"                             # nearest, linear, bilinear, bicubic, trilinear
   dilation: 1
   stride: 1
-  dropout: [0.0, 0.0, 0.2, 0.5, 0.5]                         # dropout probability per depth level (mirrored in upblocks)
+  dropout: [0.0, 0.0, 0.2, 0.5, 0.5]                     # dropout probability per depth level (mirrored in upblocks)
   batchnorm: True
   sigmoid_at_end: False                                  # if False use BCEWithLogitsLoss
   # attention mechanisms
   use_se: True
-  se_reduction: 16                                          # squeeze-exitation
-  use_ag: True                                          # attention-gate
+  se_reduction: 16                                       # squeeze-exitation
+  use_ag: True                                           # attention-gate
   ag_channels: 16                                        
   # other
-  use_aspp: True                                        # aspp
+  use_aspp: True                                         # aspp
   aspp_context_layers_size: [3, 6, 9]
-  aspp_context_channels_reduction: 4          #  divide hidden_channels[-1] (need to be >= 1)
+  aspp_context_channels_reduction: 4                     #  divide hidden_channels[-1] (need to be >= 1)
 
 
 training:

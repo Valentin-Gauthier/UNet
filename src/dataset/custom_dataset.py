@@ -3,6 +3,8 @@ import os
 from glob import glob
 import torch
 import torch.nn as nn
+from torchvision import tv_tensors
+from torchvision.transforms import v2
 import rasterio
 from rasterio.windows import Window
 import numpy as np
@@ -168,7 +170,14 @@ class CustomDataset(torch.utils.data.Dataset):
         image, mask = self._load_files(idx)
 
         if self.data_augmentation:
-            pass # TODO: Transformations
+            transformations_list = [
+                v2.RandomResizedCrop(size=(self.window_size), antialias=True),
+                v2.RandomPhotometricDistort(p=2),
+                v2.RandomHorizontalFlip(p=1),
+                v2.RandomRotation(180),
+            ]
+            transformations = v2.RandomApply(transformations_list, p=0.7)
+            image, mask = transformations(image, mask)
 
         return image, mask
 
@@ -191,10 +200,12 @@ class RasterioDataset(CustomDataset):
             image = remove_nan(image)
             image = normalize_data(image)
             image = torch.from_numpy(image)
+            image = tv_tensors.Image(image)
 
         with rasterio.open(mask_path) as src:
             mask = src.read([1], window=w)
             mask = clean_mask(mask)
             mask = torch.from_numpy(mask)
+            mask = tv_tensors.Mask(mask)
 
         return image, mask
